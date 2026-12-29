@@ -1,1 +1,79 @@
 # tinyserve
+
+A small LLM serving engine: it runs one language model for many users at once on one GPU. The
+model code, KV cache, scheduler and continuous batching are written from scratch in PyTorch.
+[vLLM](https://github.com/vllm-project/vllm) appears only as the benchmark opponent.
+
+It serves [MiniCPM5-2B](https://huggingface.co/openbmb/MiniCPM5-2B) (Apache 2.0) and should load
+other models with the plain `llama` architecture, untied embeddings and no rope scaling.
+
+```
+browser / OpenAI client
+        |  POST /v1/chat/completions (streamed)
+   server.py    checks the request, applies the chat template, turns tokens into text
+        |  waiting queue (full = HTTP 429)
+   engine.py    one thread: drop finished -> admit new -> one token for everyone -> repeat
+        |
+   model.py     Llama forward pass, reading and writing one KV cache row per request
+```
+
+New to the ideas? Read [docs/EXPLAINED.md](docs/EXPLAINED.md).
+
+## Run it
+
+Needs Python 3.10+, and an NVIDIA GPU with about 8 GB free for the real model. On Windows,
+install a CUDA build of PyTorch from pytorch.org first.
+
+```bash
+python -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+(cd dashboard && npm ci && npm run build)            # optional: dashboard at /
+python -m tinyserve --model openbmb/MiniCPM5-2B
+```
+
+On a smaller GPU, `python benchmarks/dummy_model.py --out dummy-model` makes a random-weight model
+that fits in 4 GB. It writes nonsense but exercises everything: `--model dummy-model --max-batch 8`.
+
+```bash
+curl http://127.0.0.1:8000/v1/chat/completions -H "Content-Type: application/json" \
+  -d '{"messages": [{"role": "user", "content": "Hello!"}], "stream": true}'
+```
+
+Tests: `pytest`. They use a tiny random model, so they need no GPU or download.
+
+## Benchmarks
+
+`benchmarks/compare.py` runs the same load against five servers. The first four are this engine
+with ideas switched on one at a time, so each row shows what one idea is worth.
+
+| Name | What it does |
+|---|---|
+| naive | one request at a time, recomputing the whole text for every token |
+| serial | adds the KV cache |
+| static | adds batching, but a batch must finish before the next one starts |
+| continuous | requests join and leave between any two steps |
+| vllm | vLLM with the same GPU, FP16, batch limit and length limit, prefix caching off |
+
+T4 results are not in yet. Until they are, there are no numbers to quote.
+
+To rerun on a free Kaggle T4, see the top of [benchmarks/kaggle_run.py](benchmarks/kaggle_run.py).
+
+## Live demo
+
+[deploy/modal_app.py](deploy/modal_app.py) puts it on Modal, scaling to zero when idle. Set a
+workspace budget before deploying. To measure the cold start, leave it idle for five minutes, then:
+
+```bash
+curl -s -o /dev/null -w "%{time_total}\n" https://YOUR-APP.modal.run/health
+```
+
+## Limits
+
+- Each cache row reserves the full `--max-len`, even for short requests. vLLM uses small pages.
+- A long prompt is processed in one go, which pauses running requests for that step.
+- No prefix caching, quantization, speculative decoding or multi-GPU support.
+- The rate limit is shared by all callers and kept in memory.
+
+## Licence
+
+Apache 2.0
