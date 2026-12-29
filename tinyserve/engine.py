@@ -131,7 +131,7 @@ class Engine:
         self.max_batch = 1 if mode in ("naive", "serial") else max_batch
         self.max_len, self.max_queue, self.prefill_budget = max_len, max_queue, prefill_budget
 
-        weight = model.lm_head.weight
+        weight = model.model["norm"].weight  # never quantized, so it has the working dtype
         self.device = weight.device
         need = KVCache.bytes_needed(model.cfg, self.max_batch, max_len, weight.dtype)
         if self.device.type == "cuda":

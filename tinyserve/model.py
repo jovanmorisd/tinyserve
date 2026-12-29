@@ -190,7 +190,31 @@ class Llama(nn.Module):
         return self.lm_head(self.model["norm"](x)).float()
 
 
-def load_model(path: str | Path, device, dtype) -> Llama:
+class Int8Weight(nn.Module):
+    """A weight matrix in 8 bits, half the size of FP16, with one FP16 scale per row.
+
+    shortcut: rows are turned back into FP16 on every call, which costs speed,
+    use a real int8 kernel if this becomes more than a small-GPU demo.
+    """
+
+    def __init__(self, rows: int, cols: int, embedding: bool):
+        super().__init__()
+        self.embedding = embedding
+        self.register_buffer("weight", torch.empty(rows, cols, dtype=torch.int8))
+        self.register_buffer("scale", torch.empty(rows, 1))
+
+    @staticmethod
+    def pack(w, dtype):
+        scale = w.float().abs().amax(1, keepdim=True).clamp(min=1e-8) / 127
+        return (w.float() / scale).round().to(torch.int8), scale.to(dtype)
+
+    def forward(self, x):
+        if self.embedding:
+            return self.weight[x] * self.scale[x]
+        return F.linear(x, self.weight.to(x.dtype) * self.scale)
+
+
+def load_model(path: str | Path, device, dtype, int8: bool = False) -> Llama:
     """Load a checkpoint folder one tensor at a time, so RAM never holds a second full copy."""
     from safetensors import safe_open
 
@@ -198,10 +222,18 @@ def load_model(path: str | Path, device, dtype) -> Llama:
     cfg = ModelConfig.from_dict(json.loads((path / "config.json").read_text(encoding="utf-8")))
     with torch.device("meta"):
         model = Llama(cfg)
+        for name, m in list(model.named_modules()) if int8 else []:
+            if isinstance(m, nn.Linear | nn.Embedding):
+                parent, _, child = name.rpartition(".")
+                small = Int8Weight(*m.weight.shape, embedding=isinstance(m, nn.Embedding))
+                model.get_submodule(parent).add_module(child, small)
     state = {}
     for file in sorted(path.glob("*.safetensors")):
         with safe_open(file, framework="pt") as f:
             for name in f.keys():  # noqa: SIM118 (safe_open is not a dict)
-                state[name] = f.get_tensor(name).to(device=device, dtype=dtype)
+                w = f.get_tensor(name).to(device=device, dtype=dtype)
+                if int8 and w.dim() == 2:
+                    w, state[name.removesuffix("weight") + "scale"] = Int8Weight.pack(w, dtype)
+                state[name] = w
     model.load_state_dict(state, assign=True)  # strict: a missing or extra weight is an error
     return model.eval()

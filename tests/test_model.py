@@ -68,3 +68,10 @@ def test_moved_row_continues_correctly(model):
 def test_unsupported_config_is_refused():
     with pytest.raises(ValueError, match="only llama"):
         ModelConfig.from_dict({"model_type": "mamba"})
+
+
+def test_int8_weights_stay_close(checkpoint, model):
+    small = load_model(checkpoint[0], "cpu", torch.float32, int8=True)
+    got, want = (run(m, new_cache(m), [PROMPT], [0]) for m in (small, model))
+    assert small.lm_head.weight.dtype == torch.int8
+    assert (got - want).norm() < 0.05 * want.norm()
