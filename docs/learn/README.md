@@ -26,6 +26,7 @@ Start with [00 Big ideas](00-big-ideas.md). It explains the concepts without goi
 | [16](16-dashboard-chat.md) | `dashboard/src/Chat.jsx` | reading a stream in the browser |
 | [17](17-modal-app.md) | `deploy/modal_app.py` | serverless GPUs, cold starts and cost |
 | [18](18-project-setup.md) | `pyproject.toml`, `.github/workflows/ci.yml` | packaging and CI |
+| [19](19-profile-step.md) | `benchmarks/profile_step.py` | finding what really limits the speed |
 
 ## A one-week plan
 

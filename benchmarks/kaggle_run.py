@@ -38,6 +38,9 @@ assert run(f"{{py}} -m pip install -q -U 'transformers>=5' fastapi uvicorn httpx
 assert run(f"{{py}} -m pip install -q --no-deps -e .") == 0
 run(f"{{py}} -c 'import torch, transformers; print(torch.__version__, transformers.__version__)'")
 bad = run(f"{{py}} benchmarks/precision_check.py --model {{MODEL}} --out {{OUT}}")
+bad += run(
+    f"{{py}} benchmarks/profile_step.py --model {{MODEL}} --out {{OUT}}", CUDA_VISIBLE_DEVICES="0"
+)
 
 # vLLM pins its own PyTorch, so it gets its own environment.
 run("uv venv -q /tmp/vllm && uv pip install -q --python /tmp/vllm/bin/python vllm")
