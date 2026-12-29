@@ -14,6 +14,15 @@ In PowerShell, in the project folder:
 Wait until it says `Uvicorn running`, then open http://127.0.0.1:8000. Close games and other GPU
 programs first. To stop, press Ctrl+C. That frees the GPU.
 
+## What to expect
+
+Checked on the RTX 3050 laptop GPU on 30 December 2026, with a handful of questions:
+
+- It starts in about 15 seconds and uses 3.5 GB of the 4 GB.
+- One person gets about 6 tokens a second. Four at once get about 16 in total.
+- The model sometimes refuses harmless questions, such as "Why is the sky blue?". The original
+  weights give the same answer, so the 8-bit conversion is not the cause.
+
 ## Share it
 
 This lets anyone with the link use your laptop's model, so do it only while you are showing the demo.

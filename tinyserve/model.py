@@ -211,7 +211,7 @@ class Int8Weight(nn.Module):
     def forward(self, x):
         if self.embedding:
             return self.weight[x] * self.scale[x]
-        return F.linear(x, self.weight.to(x.dtype) * self.scale)
+        return F.linear(x, self.weight.to(x.dtype).mul_(self.scale))  # in place: half the memory
 
 
 def load_model(path: str | Path, device, dtype, int8: bool = False) -> Llama:
@@ -231,9 +231,12 @@ def load_model(path: str | Path, device, dtype, int8: bool = False) -> Llama:
     for file in sorted(path.glob("*.safetensors")):
         with safe_open(file, framework="pt") as f:
             for name in f.keys():  # noqa: SIM118 (safe_open is not a dict)
-                w = f.get_tensor(name).to(device=device, dtype=dtype)
-                if int8 and w.dim() == 2:
-                    w, state[name.removesuffix("weight") + "scale"] = Int8Weight.pack(w, dtype)
-                state[name] = w
+                w = f.get_tensor(name)
+                if int8 and w.dim() == 2:  # packed on the CPU, as the GPU has no room to spare
+                    w, scale = Int8Weight.pack(w, dtype)
+                    state[name.removesuffix("weight") + "scale"] = scale.to(device)
+                    state[name] = w.to(device)
+                else:
+                    state[name] = w.to(device=device, dtype=dtype)
     model.load_state_dict(state, assign=True)  # strict: a missing or extra weight is an error
     return model.eval()
