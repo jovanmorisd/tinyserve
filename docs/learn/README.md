@@ -21,12 +21,13 @@ Start with [00 Big ideas](00-big-ideas.md). It explains the concepts without goi
 | [11](11-precision-check.md) | `benchmarks/precision_check.py` | FP32, FP16 and BF16 |
 | [12](12-dummy-model.md) | `benchmarks/dummy_model.py` | testing on a small GPU |
 | [13](13-kaggle-run.md) | `benchmarks/kaggle_run.py` | running a job on a remote GPU |
-| [14](14-dashboard-app.md) | `dashboard/src/App.jsx` | live data in React |
+| [14](14-dashboard-app.md) | `dashboard/src/App.jsx` | live data in React, and a page that works offline |
 | [15](15-dashboard-chart.md) | `dashboard/src/LineChart.jsx` | drawing a chart with plain SVG |
 | [16](16-dashboard-chat.md) | `dashboard/src/Chat.jsx` | reading a stream in the browser |
 | [17](17-modal-app.md) | `deploy/modal_app.py` | serverless GPUs, cold starts and cost |
 | [18](18-project-setup.md) | `pyproject.toml`, `.github/workflows/ci.yml` | packaging and CI |
 | [19](19-profile-step.md) | `benchmarks/profile_step.py` | finding what really limits the speed |
+| [20](20-board.md) | `dashboard/src/Board.jsx`, `scene.js`, `sim.js` | 3D graphics driven by real data |
 
 ## A one-week plan
 
@@ -36,4 +37,4 @@ Start with [00 Big ideas](00-big-ideas.md). It explains the concepts without goi
 4. Day 4: guides 03 and 04, then start the server and send it a request.
 5. Day 5: guides 05 to 07. Break a line on purpose and see which test catches it.
 6. Day 6: guides 08 to 13, then read the benchmark report.
-7. Day 7: guides 14 to 18, then answer every question without looking.
+7. Day 7: guides 14 to 20, then answer every question without looking.

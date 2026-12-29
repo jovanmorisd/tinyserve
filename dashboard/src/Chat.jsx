@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 async function* streamAnswer(messages, signal) {
   const r = await fetch("/v1/chat/completions", {
@@ -35,12 +35,23 @@ async function* streamAnswer(messages, signal) {
   }
 }
 
-export default function Chat() {
+const STATUS = {
+  connecting: "Looking for the model. If it is asleep, waking it can take a minute.",
+  offline: "The model is not running at the moment. The board shows a simulation until it is back.",
+  paused: "Paused to save GPU time. Move the mouse to resume.",
+};
+
+export default function Chat({ status, online, onSend }) {
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const abort = useRef(null);
+  const list = useRef(null);
+
+  useEffect(() => {
+    if (list.current) list.current.scrollTop = list.current.scrollHeight;
+  }, [messages]);
 
   async function send(e) {
     e.preventDefault();
@@ -52,6 +63,7 @@ export default function Chat() {
     setDraft("");
     setError("");
     setBusy(true);
+    onSend();
     abort.current = new AbortController();
     try {
       for await (const piece of streamAnswer(asked, abort.current.signal)) {
@@ -68,32 +80,35 @@ export default function Chat() {
     setBusy(false);
   }
 
+  if (!online) return <p className="asleep">{STATUS[status]}</p>;
   return (
-    <section className="chat" aria-label="Chat">
-      <h2>Try the model</h2>
-      <div className="messages" aria-live="polite" aria-busy={busy}>
+    <div className="chat">
+      <div className="messages" aria-live="polite" aria-busy={busy} ref={list} tabIndex={messages.length ? 0 : -1}>
         {messages.map((m, i) => (
           <p key={i} className={m.role}>
-            {m.content || "…"}
+            {m.content || "Thinking"}
           </p>
         ))}
       </div>
-      {error && <p role="alert">⚠ {error}</p>}
+      {error && <p role="alert">{error}</p>}
       <form onSubmit={send}>
         <input
-          aria-label="Message"
-          placeholder="Ask something"
+          aria-label="Your question"
+          placeholder="Ask the model something"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
         />
         {busy ? (
-          <button type="button" onClick={() => abort.current.abort()}>
+          <button type="button" className="main" onClick={() => abort.current.abort()}>
             Stop
           </button>
         ) : (
-          <button disabled={!draft.trim()}>Send</button>
+          <button className="main" disabled={!draft.trim()}>
+            Ask
+          </button>
         )}
       </form>
-    </section>
+      {status === "paused" && <p className="asleep">{STATUS.paused}</p>}
+    </div>
   );
 }

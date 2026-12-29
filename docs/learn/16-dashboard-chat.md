@@ -20,7 +20,8 @@ If a request fails before any text arrives, your message goes back into the box,
 
 ## Try it
 
-Ask for a long story, press Stop, and look at the "cancelled" count under the charts.
+Ask for a long story, press Stop, and look at the "cancelled" count under the charts. Your row also
+flies off the 3D board.
 
 ## Interview question
 

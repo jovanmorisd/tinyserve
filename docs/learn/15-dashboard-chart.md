@@ -20,5 +20,5 @@ chart really means full.
 ## Interview questions
 
 - **Why no chart library?** A few lines of SVG do the job, and the page stays small.
-- **How is it readable for colour-blind users?** Blue and orange were chosen to be easy to tell apart,
+- **How is it readable for colour-blind users?** Blue and red were chosen to be easy to tell apart,
   and each value has a text label.

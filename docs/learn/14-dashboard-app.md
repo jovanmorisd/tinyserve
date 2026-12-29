@@ -1,6 +1,6 @@
-# 14. App.jsx: the live dashboard
+# 14. App.jsx: the website
 
-**What it is for:** showing what the server is doing right now.
+**What it is for:** putting the page together, and fetching live numbers from the server.
 
 **You will learn:** polling, React state and effects, and how a web page can cost you money.
 
@@ -9,7 +9,12 @@
 - **`CHARTS`** is a list that describes each chart: title, which numbers, and how to format them. To
   add a chart, add a line.
 - **`useMetrics`** asks `/metrics` for new numbers once a second and keeps the last 120 samples.
-- **`App`** shows the status, the charts and the chat box.
+- **`App`** lays out the page: the chat and the 3D board first, then the benchmark, the four steps
+  and the live charts.
+- **Offline is normal.** With no server, the page shows a simulation and hides the live charts. It
+  tries again every ten seconds.
+- **`Benchmarks.jsx`** reads `benchmarks/results/summary.json`, which `report.py` writes. While that
+  file is missing the section stays hidden, so the page can never show a made-up number.
 
 ## The cost trap
 
@@ -19,8 +24,8 @@ minutes without the mouse, keyboard or scrolling.
 
 ## Try it
 
-Start the server, open the page and run the load test. Then switch tabs for a few seconds and look at
-the line at the top as you come back.
+Start the server, open the page and run the load test. Then stop the server and watch
+the board change from the live requests to the simulation.
 
 ## Interview questions
 

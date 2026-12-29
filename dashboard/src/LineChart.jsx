@@ -28,7 +28,7 @@ export default function LineChart({ title, series, format, max, samples }) {
   return (
     <figure>
       <figcaption>
-        <h2>{title}</h2>
+        <h3>{title}</h3>
         <span>{hover == null ? "now" : `${ago} s ago`}</span>
       </figcaption>
       <dl>

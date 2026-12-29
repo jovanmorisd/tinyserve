@@ -27,7 +27,7 @@ install a CUDA build of PyTorch from pytorch.org first.
 ```bash
 python -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
-(cd dashboard && npm ci && npm run build)            # optional: dashboard at /
+(cd dashboard && npm ci && npm run build)            # optional: website at /
 python -m tinyserve --model openbmb/MiniCPM5-2B
 ```
 
