@@ -3,6 +3,7 @@ import Chat from "./Chat.jsx";
 import LineChart from "./LineChart.jsx";
 
 const HISTORY = 120; // one sample a second, so two minutes
+const IDLE_LIMIT = 5 * 60 * 1000;
 
 const count = (v) => v.toLocaleString(undefined, { maximumFractionDigits: 0 });
 const rate = (v) => v.toLocaleString(undefined, { maximumFractionDigits: 1 });
@@ -26,41 +27,54 @@ const CHARTS = [
 
 function useMetrics() {
   const [samples, setSamples] = useState([]);
-  const [online, setOnline] = useState(true);
+  const [status, setStatus] = useState("connecting");
   useEffect(() => {
-    let timer;
-    let stopped = false;
+    let lastActive = Date.now();
+    let waiting = false;
+    const active = () => (lastActive = Date.now());
     async function poll() {
+      if (waiting) return; // a cold start can hold the first request for a minute
+      // Every poll counts as traffic, so a forgotten tab would keep a paid GPU running all day.
+      if (document.hidden || Date.now() - lastActive > IDLE_LIMIT) return setStatus("paused");
+      waiting = true;
       try {
-        const r = await fetch("/metrics", { signal: AbortSignal.timeout(5000) });
+        const r = await fetch("/metrics");
         if (!r.ok) throw new Error(r.status);
         const sample = { ...(await r.json()), time: Date.now() };
-        if (stopped) return;
         setSamples((old) => [...old.slice(1 - HISTORY), sample]);
-        setOnline(true);
+        setStatus("live");
       } catch {
-        if (!stopped) setOnline(false);
+        setStatus("offline");
       }
-      if (!stopped) timer = setTimeout(poll, 1000);
+      waiting = false;
     }
     poll();
+    const timer = setInterval(poll, 1000);
+    const events = ["pointermove", "pointerdown", "keydown", "scroll", "visibilitychange"];
+    events.forEach((e) => document.addEventListener(e, active));
     return () => {
-      stopped = true;
-      clearTimeout(timer);
+      clearInterval(timer);
+      events.forEach((e) => document.removeEventListener(e, active));
     };
   }, []);
-  return { samples, online };
+  return { samples, status };
 }
 
+const STATUS = {
+  connecting: "Connecting. A sleeping server takes a while to wake up.",
+  paused: "Paused to save GPU time. Move the mouse to resume.",
+  offline: "⚠ Server not reachable, retrying",
+};
+
 export default function App() {
-  const { samples, online } = useMetrics();
+  const { samples, status } = useMetrics();
   const now = samples.at(-1);
   return (
     <main>
       <header>
         <h1>tinyserve</h1>
         <p role="status">
-          {!online ? "⚠ Server not reachable, retrying" : now ? `${now.model} · ${now.mode} batching` : "Connecting"}
+          {STATUS[status] ?? `${now.model} · ${now.mode} mode`}
         </p>
       </header>
       <div className="layout">

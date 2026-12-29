@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "tinyserve-dummy",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
+      "runtimeArgs": ["-m", "tinyserve", "--model", "dummy-model", "--max-batch", "8", "--max-len", "1024"],
+      "port": 8000
+    }
+  ]
+}
