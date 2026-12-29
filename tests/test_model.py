@@ -1,7 +1,7 @@
 import pytest
 import torch
 
-from tinyserve.model import KVCache, ModelConfig
+from tinyserve.model import KVCache, ModelConfig, load_model
 
 PROMPT = [5, 17, 42, 99, 250, 7, 13]
 
@@ -23,6 +23,18 @@ def test_logits_match_hugging_face(checkpoint, model):
         want = checkpoint[1](torch.tensor([PROMPT])).logits[0, -1]
     got = run(model, new_cache(model), [PROMPT], [0])[0]
     torch.testing.assert_close(got, want, atol=1e-4, rtol=1e-4)
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU")
+def test_gpu_in_fp16_matches_cpu(checkpoint, model):
+    # The GPU attention code returns a different memory layout than the CPU one.
+    gpu = load_model(checkpoint[0], "cuda", torch.float16)
+    cache = KVCache(gpu.cfg, 2, 64, "cuda", torch.float16)
+    tokens = torch.tensor([PROMPT, PROMPT[::-1]], device="cuda")
+    zeros = torch.zeros(2, dtype=torch.long, device="cuda")
+    got = gpu(tokens, zeros, zeros + len(PROMPT) - 1, cache, 0, len(PROMPT)).cpu()
+    want = run(model, new_cache(model), [PROMPT, PROMPT[::-1]], [0, 0])
+    torch.testing.assert_close(got, want, atol=2e-2, rtol=2e-2)
 
 
 def test_cached_decoding_matches_full_recompute(model):

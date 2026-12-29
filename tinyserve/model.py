@@ -117,7 +117,7 @@ class Attention(nn.Module):
         q = q.view(B, T, self.kv_heads, self.groups, self.dim).permute(0, 2, 3, 1, 4)
         q = q.reshape(B, self.kv_heads, self.groups * T, self.dim)
         out = F.scaled_dot_product_attention(q, k_cache[:, :, :L], v_cache[:, :, :L], mask)
-        out = out.view(B, self.kv_heads * self.groups, T, self.dim).transpose(1, 2)
+        out = out.view(B, self.kv_heads, self.groups, T, self.dim).permute(0, 3, 1, 2, 4)
         return self.o_proj(out.reshape(B, T, -1))
 
 
