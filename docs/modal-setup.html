@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modal: what to do once your card works</title>
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#ddd, #383838); --muted: light-dark(#5c5c5c, #a5a5a5); --soft: light-dark(#f4f4f4, #242424); --accent: light-dark(#1b64be, #6aabf1); }
+  body { font: 17px/1.6 system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 40px 20px 80px; background: light-dark(#fff, #191919); color: light-dark(#191919, #efefef); }
+  h1 { font-size: 30px; line-height: 1.25; margin: 0 0 8px; }
+  h2 { font-size: 21px; margin: 40px 0 8px; }
+  .lead { color: var(--muted); margin-top: 0; }
+  ol.steps { list-style: none; padding: 0; counter-reset: step; }
+  ol.steps > li { counter-increment: step; border-top: 1px solid var(--line); padding: 20px 0 12px 48px; position: relative; }
+  ol.steps > li::before { content: counter(step); position: absolute; left: 0; top: 20px; width: 30px; text-align: center; font-weight: 700; border: 1px solid var(--line); border-radius: 6px; }
+  h3 { font-size: 18px; margin: 0 0 4px; }
+  p { margin: 6px 0; }
+  pre { background: var(--soft); padding: 12px 14px; border-radius: 6px; overflow-x: auto; font: 15px/1.5 ui-monospace, Consolas, monospace; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.92em; }
+  a { color: var(--accent); }
+  .stop { border: 2px solid light-dark(#b3261e, #eb6263); border-radius: 8px; padding: 12px 16px; margin: 20px 0; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; vertical-align: top; border-top: 1px solid var(--line); padding: 10px 12px 10px 0; }
+</style>
+</head>
+<body>
+<h1>Modal: what to do once your card works</h1>
+<p class="lead">From an accepted card to a live link for the tinyserve demo. Run every command in PowerShell, in the project folder.</p>
+
+<div class="stop"><strong>Do step 2 before step 5.</strong> The budget is the only thing that is sure to stop the spending.</div>
+
+<ol class="steps">
+  <li>
+    <h3>Check that you have the free credit</h3>
+    <p>Sign in at <a href="https://modal.com">modal.com</a> and open <strong>Settings → Usage &amp; Billing</strong>. The Starter plan listed $30 of free compute a month in December 2026. Look for the amount shown on your own account.</p>
+  </li>
+  <li>
+    <h3>Set a workspace budget</h3>
+    <p>On the same page, set the workspace budget to less than your free credit. <strong>$10</strong> is plenty to begin with. When it is reached, Modal stops the demo instead of charging you more.</p>
+  </li>
+  <li>
+    <h3>Connect your laptop</h3>
+    <pre>uvx modal token new</pre>
+    <p>Approve it in the browser. This saves a private key on your laptop. Never share it or put it in the project.</p>
+  </li>
+  <li>
+    <h3>Build the dashboard</h3>
+    <pre>npm --prefix dashboard ci</pre>
+    <pre>npm --prefix dashboard run build</pre>
+  </li>
+  <li>
+    <h3>Put it live</h3>
+    <pre>uvx modal deploy deploy/modal_app.py</pre>
+    <p>The first time takes a while, because Modal downloads the 5 GB model. At the end it prints your link, which ends in <code>.modal.run</code>.</p>
+    <p>You can also tell Claude: "the budget is set, deploy to Modal".</p>
+  </li>
+  <li>
+    <h3>Test it</h3>
+    <p>Open the link and send a message. The first visit is slow, because the GPU has to wake up. Later messages should start quickly.</p>
+  </li>
+  <li>
+    <h3>Measure the cold start</h3>
+    <p>Close the page, wait five minutes, then run this with your own link:</p>
+    <pre>curl.exe -s -o NUL -w "%{time_total}\n" https://YOUR-LINK.modal.run/health</pre>
+    <p>The number is the wake-up time in seconds. Write it down for the README.</p>
+  </li>
+  <li>
+    <h3>Check the spending the next day</h3>
+    <p>Open <strong>Usage &amp; Billing</strong> again. If it is more than you expected, take the demo offline:</p>
+    <pre>uvx modal app stop tinyserve</pre>
+  </li>
+</ol>
+
+<h2>What it costs</h2>
+<p>Modal listed the T4 at about $0.59 an hour in December 2026, plus a little for CPU and memory. It charges only while the demo is awake, and the demo sleeps after two minutes without visitors. Ten hours awake in a month is about $6 of GPU time.</p>
+
+<h2>If something goes wrong</h2>
+<table>
+  <tr><th>Problem</th><th>What to do</th></tr>
+  <tr><td>Card declined</td><td>Ask the bank whether it blocks foreign sites that save a card for later payments. If so, stay with the laptop demo.</td></tr>
+  <tr><td>"Token missing" or not signed in</td><td>Run step 3 again.</td></tr>
+  <tr><td><code>dashboard/dist</code> not found</td><td>Run step 4 again, in the project folder.</td></tr>
+  <tr><td>The page never loads</td><td>Run <code>uvx modal app logs tinyserve</code> and give Claude the last lines.</td></tr>
+  <tr><td>"Too many requests"</td><td>The demo allows 30 requests a minute. Wait a minute.</td></tr>
+</table>
+
+<p class="lead">The Modal file is written but has not been tried on Modal yet, so step 5 may need a small fix the first time.</p>
+</body>
+</html>

@@ -17,7 +17,7 @@ browser / OpenAI client
    model.py     Llama forward pass, reading and writing one KV cache row per request
 ```
 
-New to the ideas? Read [docs/EXPLAINED.md](docs/EXPLAINED.md).
+New to the ideas? Read [the learning guides](docs/learn/README.md).
 
 ## Run it
 
