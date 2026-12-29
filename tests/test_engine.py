@@ -73,6 +73,9 @@ def test_continuous_fills_a_free_row_but_static_waits(model):
         engine.step()
         engine.step()
         assert len(engine.running) == expected, mode
+        rows = engine.snapshot()["rows"]
+        assert [r[1:] for r in rows] == [[2, len(x.output)] for x in engine.running]
+        assert len({r[0] for r in rows}) == expected
 
 
 def test_cancel_running_and_waiting(checkpoint, model):

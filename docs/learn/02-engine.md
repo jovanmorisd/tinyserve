@@ -11,6 +11,7 @@ handle limits, cancelled requests and errors.
 - **`Request`** holds the prompt, the limits and the output so far. `on_token` is the function the
   engine calls to hand back each token.
 - **`Stats`** keeps totals, plus the last 60 seconds of events for the dashboard.
+  `snapshot()` also lists the size of every running row, which the 3D board draws.
 - **`Engine.submit`** can be called from any thread. It checks the request and puts it in the waiting
   queue. If the queue is full it raises `QueueFull`.
 - **`Engine._loop`** runs on one thread that owns the GPU. It sleeps when there is no work.

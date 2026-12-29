@@ -4,6 +4,7 @@ One thread owns the model and the cache. Everyone else only adds to the waiting 
 request's cancelled flag, so the GPU state needs no locks.
 """
 
+import itertools
 import logging
 import threading
 import time
@@ -41,6 +42,7 @@ class Request:
     output: list[int] = field(default_factory=list)
     created: float = field(default_factory=time.perf_counter)
     first_token: float | None = None
+    id: int = field(default_factory=itertools.count(1).__next__)
 
     @property
     def cached(self) -> int:
@@ -190,6 +192,8 @@ class Engine:
             "max_batch": self.max_batch,
             "queue_length": len(self.waiting),
             "max_queue": self.max_queue,
+            # Sizes only, never text: this page is public.
+            "rows": [[r.id, len(r.prompt), len(r.output)] for r in list(self.running)],
         }
         if self.device.type == "cuda":
             free, total = torch.cuda.mem_get_info(self.device)
