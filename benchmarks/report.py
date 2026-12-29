@@ -56,6 +56,14 @@ def main():
         f"{table(results, a.price)}\n\n## Server commands\n\n```\n{commands}\n```\n"
     )
     (a.results / "REPORT.md").write_text(text, encoding="utf-8")
+    # The website shows these numbers. It leaves out the raw requests, which are large.
+    rows = [
+        {"name": r["name"]} | {k: v for k, v in level.items() if k != "raw"}
+        for r in results
+        for level in r["levels"]
+    ]
+    summary = {"model": model, "gpu": gpu, "price": a.price, "rows": rows}
+    (a.results / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     print(text)
 
 

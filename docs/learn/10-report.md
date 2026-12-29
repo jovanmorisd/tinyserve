@@ -9,6 +9,7 @@
 - It reads one JSON file per server.
 - It **refuses to compare** results from different models or GPUs.
 - It writes a table with one row per server and user count, then lists the exact commands.
+- It writes the same numbers to `summary.json`, which the website reads.
 
 ## The cost sum
 
