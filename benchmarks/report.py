@@ -13,8 +13,8 @@ def cost_per_1000(price_per_hour: float, requests_per_second: float) -> float:
 
 def table(results: list[dict], price: float) -> str:
     lines = [
-        "| Users | Server | Requests/s | Tokens/s | TTFT p50 | TTFT p95 | Delay p50 | Delay p95 "
-        "| Failed | $ per 1,000 requests |",
+        "| Users | Server | Requests/s | Tokens/s | TTFT p50 | TTFT p95 | Delay p50 "
+        + "| Delay p95 | Failed | $ per 1,000 requests |",
         "|--:|---|--:|--:|--:|--:|--:|--:|--:|--:|",
     ]
     rows = [
