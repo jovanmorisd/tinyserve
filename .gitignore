@@ -9,3 +9,6 @@ dist/
 .env
 kaggle.json
 .modal.toml
+dummy-model/
+benchmarks/smoke/
+benchmarks/results/*.log
