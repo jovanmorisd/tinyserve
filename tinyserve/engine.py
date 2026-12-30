@@ -224,16 +224,16 @@ class Engine:
     def step(self) -> None:
         """Drop finished work, let new requests in, then give every running request one token."""
         self._remove_done()
-        new = self._admit()
-        if new:
-            self._prefill(new)
+        if self.mode != "static" or not self.running:
+            while new := self._admit():
+                self._prefill(new)
+                if self.mode != "static":
+                    break  # one group per step, so running requests are not held up for long
             self._remove_done()  # max_tokens=1, or the first token was end-of-text
         if self.running:
             self._decode()
 
     def _admit(self) -> list[Request]:
-        if self.mode == "static" and self.running:
-            return []
         new: list[Request] = []
         longest = 0
         with self.wake:

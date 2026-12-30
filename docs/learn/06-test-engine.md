@@ -12,6 +12,7 @@ already running. Every answer must match Hugging Face decoding that request alon
 The others cover one behaviour each:
 
 - a free row is refilled at once in continuous mode, but not in static mode
+- a static batch fills up completely before it starts
 - cancelling works for both running and waiting requests
 - the end-of-text token stops the answer and is not shown to the user
 - limits give a clear error

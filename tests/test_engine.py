@@ -78,6 +78,15 @@ def test_continuous_fills_a_free_row_but_static_waits(model):
         assert len({r[0] for r in rows}) == expected
 
 
+def test_static_fills_its_whole_batch_despite_the_prefill_budget(model):
+    # Otherwise the fixed-batch baseline is unfairly slow and flatters continuous batching.
+    engine = Engine(model, "static", max_batch=4, max_len=64, prefill_budget=8)
+    for _ in range(5):
+        engine.submit(make([3, 4, 5, 6], 5)[0])
+    engine.step()
+    assert len(engine.running) == 4 and len(engine.waiting) == 1
+
+
 def test_cancel_running_and_waiting(checkpoint, model):
     engine = Engine(model, max_batch=2, max_len=64)
     (a, sa), (b, sb), (c, sc) = make([3, 4], 30), make([5, 6, 7], 10), make([8], 5)

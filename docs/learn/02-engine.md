@@ -49,6 +49,11 @@ static and continuous batching in a few lines.
   just add to a queue or set a flag.
 - **What does `prefill_budget` do?** Reading prompts pauses everyone else. The budget limits how much
   is read in one step, though one request always gets in, even if it is over the budget.
+- **Tell me about a bug you found.** The first full benchmark showed static batching stuck at 70
+  tokens a second however many users there were. The raw timings showed batches of about 5, not 64:
+  the prompt budget was closing each batch early. Nobody is running while a static batch forms, so
+  the budget has no purpose there. The baseline looked worse than it was, which made our own idea
+  look better. We fixed it, added a test and ran the benchmark again.
 - **What happens if a step crashes?** Every running client gets an error, the rows are freed and the
   loop goes on with the next requests.
 - **What would you improve?** Fixed-size cache pages, as in vLLM. A short request now reserves a full

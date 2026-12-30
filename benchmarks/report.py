@@ -48,6 +48,8 @@ def main():
         raise SystemExit(f"these runs used different models or GPUs, so do not compare: {setups}")
 
     model, gpu = setups.pop()
+    if gpu:
+        gpu = gpu.splitlines()[0]  # Kaggle lists two cards, but every server ran on one
     commands = "\n".join(f"{r['name']}: {r['server_command']}" for r in results)
     text = (
         f"# Benchmark report\n\n- Model: {model}\n- GPU: {gpu}\n"
