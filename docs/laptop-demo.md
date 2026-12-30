@@ -20,8 +20,9 @@ Checked on the RTX 3050 laptop GPU on 30 December 2026, with a handful of questi
 
 - It starts in about 15 seconds and uses 3.5 GB of the 4 GB.
 - One person gets about 6 tokens a second. Four at once get about 16 in total.
-- The model sometimes refuses harmless questions, such as "Why is the sky blue?". The original
-  weights give the same answer, so the 8-bit conversion is not the cause.
+- With thinking off, the bare model refused 3 of 6 harmless questions, such as "Why is the sky blue?".
+  The original weights refuse that one too, so the 8-bit conversion is not the cause. The website adds
+  a short system message, and then all 6 were answered. Your own API calls need to send one as well.
 
 ## Share it
 

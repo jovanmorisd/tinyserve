@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 
+// Without this, the model refuses many harmless questions when thinking is off.
+const SYSTEM = {
+  role: "system",
+  content: "You are a helpful assistant. Answer the question directly and briefly.",
+};
+
 async function* streamAnswer(messages, signal) {
   const r = await fetch("/v1/chat/completions", {
     method: "POST",
     signal,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      messages,
+      messages: [SYSTEM, ...messages],
       stream: true,
       temperature: 0.7,
       top_p: 0.95,

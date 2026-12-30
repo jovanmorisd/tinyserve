@@ -7,6 +7,8 @@
 ## How it works
 
 - **`streamAnswer`** sends the conversation and reads the reply piece by piece.
+- **`SYSTEM`** is a short instruction sent before the conversation. Without it, this small model often
+  refuses harmless questions when thinking is off.
 - **`Chat`** keeps the messages and adds each piece to the last one.
 - **Stop** aborts the request. The server notices, cancels it and frees the cache row.
 - The whole conversation is sent every time, because the server remembers nothing between requests.
