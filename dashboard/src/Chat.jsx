@@ -47,6 +47,8 @@ const STATUS = {
   paused: "Paused to save GPU time. Move the mouse to resume.",
 };
 
+const EXAMPLES = ["Why is the sky blue?", "What is a GPU?", "Name three uses of Python."];
+
 export default function Chat({ status, online, onSend }) {
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState("");
@@ -59,9 +61,7 @@ export default function Chat({ status, online, onSend }) {
     if (list.current) list.current.scrollTop = list.current.scrollHeight;
   }, [messages]);
 
-  async function send(e) {
-    e.preventDefault();
-    const text = draft.trim();
+  async function send(text) {
     if (!text || busy) return;
     const asked = [...messages, { role: "user", content: text }];
     let answer = "";
@@ -89,6 +89,16 @@ export default function Chat({ status, online, onSend }) {
   if (!online) return <p className="asleep">{STATUS[status]}</p>;
   return (
     <div className="chat">
+      {messages.length === 0 && (
+        <div className="examples">
+          <p>Not sure what to ask? Try one of these.</p>
+          {EXAMPLES.map((text) => (
+            <button key={text} onClick={() => send(text)}>
+              {text}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="messages" aria-live="polite" aria-busy={busy} ref={list} tabIndex={messages.length ? 0 : -1}>
         {messages.map((m, i) => (
           <p key={i} className={m.role}>
@@ -97,7 +107,12 @@ export default function Chat({ status, online, onSend }) {
         ))}
       </div>
       {error && <p role="alert">{error}</p>}
-      <form onSubmit={send}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          send(draft.trim());
+        }}
+      >
         <input
           aria-label="Your question"
           placeholder="Ask the model something"

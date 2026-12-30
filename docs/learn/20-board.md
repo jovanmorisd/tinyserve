@@ -31,6 +31,8 @@ the page says "in this simulation" next to the number.
   plus a position and a colour for each copy.
 - **Movement depends on time, not frames.** `follow` closes the same share of the gap per second, so a
   60 Hz and a 144 Hz screen look the same.
+- The canvas sits outside the page layout. Once it did not, and at one window size the canvas and the
+  page kept making each other taller.
 - It stops drawing when you scroll past it, and Three.js loads after the text and the chat.
 - If the visitor's system asks for less motion, the board holds still until they press Play.
 - If the browser has no 3D, the board is left out and the rest of the page still works.

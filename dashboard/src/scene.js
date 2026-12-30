@@ -124,7 +124,7 @@ export function createScene(canvas, { still = false } = {}) {
   }
 
   // Camera: close enough to fill the space, whatever its shape.
-  const look = { yaw: 0, pitch: 0, x: 0, y: 0, distance: 60 };
+  const look = { yaw: -0.6, pitch: 0.6, x: 0, y: 0, distance: 60 };
   const corner = new THREE.Vector3();
   function aim(distance, dx = 0, dy = 0) {
     const yaw = look.yaw + dx;
@@ -139,10 +139,6 @@ export function createScene(canvas, { still = false } = {}) {
   }
   function frame() {
     if (!lanes) return;
-    const wide = clamp((camera.aspect - 0.7) / 0.9);
-    look.yaw = THREE.MathUtils.lerp(-1.3, -0.6, wide);
-    look.pitch = THREE.MathUtils.lerp(0.7, 0.6, wide);
-    const sides = THREE.MathUtils.lerp(0.98, 1.08, wide); // on wide screens it runs off the right side
     let near = 10;
     let far = 300;
     for (let i = 0; i < 24; i++) {
@@ -153,7 +149,7 @@ export function createScene(canvas, { still = false } = {}) {
         for (const sy of [-1, 1.6])
           for (const sz of [-1, 1]) {
             corner.set((sx * COLS) / 2 + sx, sy, (sz * lanes * LANE) / 2 + sz).project(camera);
-            edge = Math.max(edge, Math.abs(corner.x) / sides, Math.abs(corner.y) / 0.94);
+            edge = Math.max(edge, Math.abs(corner.x) / 0.98, Math.abs(corner.y) / 0.94);
           }
       if (edge > 1) near = middle;
       else far = middle;
@@ -167,10 +163,8 @@ export function createScene(canvas, { still = false } = {}) {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.clearViewOffset();
     camera.updateProjectionMatrix();
     frame();
-    if (w / h > 1.1) camera.setViewOffset(w, h, w * -0.05, h * 0.02, w, h);
   }
 
   const pointer = { x: 0, y: 0 };

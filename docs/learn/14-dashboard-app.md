@@ -9,7 +9,8 @@
 - **`CHARTS`** is a list that describes each chart: title, which numbers, and how to format them. To
   add a chart, add a line.
 - **`useMetrics`** asks `/metrics` for new numbers once a second and keeps the last 120 samples.
-- **`App`** lays out the page: the chat and the 3D board first, then the benchmark, the four steps
+- **`App`** lays out the page: the title and chat on the left, the 3D board in the
+  middle and its controls on the right, then the benchmark, the four steps
   and the live charts.
 - **Offline is normal.** With no server, the page shows a simulation and hides the live charts. It
   tries again every ten seconds.
