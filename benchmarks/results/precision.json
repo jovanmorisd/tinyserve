@@ -1,0 +1,38 @@
+{
+ "model": "openbmb/MiniCPM5-2B",
+ "gpu": "Tesla T4",
+ "rows": [
+  {
+   "prompt": "What is the capital of France?",
+   "answer": "The capital of France is Paris.<|im_end|><|im_end|></s><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|>",
+   "agrees_with_fp32": 64,
+   "tokens": 64,
+   "largest_logit_gap": 0.0,
+   "same_tokens_before_batched_and_alone_differ": 64
+  },
+  {
+   "prompt": "Explain what a hash table is in two sentences.",
+   "answer": "A hash table is a data structure that stores data in key-value pairs. It uses a hash function to quickly locate specific values, making it efficient for lookups.<|im_end|><|im_end|><|im_end|><|im_end|></s><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|>",
+   "agrees_with_fp32": 64,
+   "tokens": 64,
+   "largest_logit_gap": 0.0,
+   "same_tokens_before_batched_and_alone_differ": 64
+  },
+  {
+   "prompt": "Write a Python function that reverses a string.",
+   "answer": "```python\ndef reverse_string(s: str) -> str:\n    \"\"\"\n    Returns the reversed version of the input string.\n    \"\"\"\n    return s[::-1]\n```<|im_end|><|im_end|></s><|im_end|><|im_end|>py<|im_end|><|im_end|></s><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|>",
+   "agrees_with_fp32": 64,
+   "tokens": 64,
+   "largest_logit_gap": 0.0,
+   "same_tokens_before_batched_and_alone_differ": 64
+  },
+  {
+   "prompt": "A train travels 60 km in 45 minutes. What is its speed in km/h?",
+   "answer": "To find the speed of the train in km/h, we need to convert the given time into hours and then divide the distance by the time.\n\n**Step 1: Convert the time from minutes to hours.**\nThe train travels for 45 minutes.\nSince there are 60 minutes in 1 hour:\n$$ \\",
+   "agrees_with_fp32": 64,
+   "tokens": 64,
+   "largest_logit_gap": 0.0,
+   "same_tokens_before_batched_and_alone_differ": 44
+  }
+ ]
+}

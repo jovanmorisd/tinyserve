@@ -1,0 +1,25 @@
+{
+ "model": "openbmb/MiniCPM5-2B",
+ "gpu": "Tesla T4",
+ "int8": false,
+ "rows": [
+  {
+   "batch": 1,
+   "step_ms": 41.199982599999885,
+   "gpu_busy_ms": 22.212107999999425,
+   "gpu_jobs_per_step": 1956.4
+  },
+  {
+   "batch": 8,
+   "step_ms": 55.437638850000326,
+   "gpu_busy_ms": 25.9467414999995,
+   "gpu_jobs_per_step": 2082.4
+  },
+  {
+   "batch": 32,
+   "step_ms": 55.82344385000226,
+   "gpu_busy_ms": 32.05419969999952,
+   "gpu_jobs_per_step": 2082.4
+  }
+ ]
+}

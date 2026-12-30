@@ -9,12 +9,14 @@ const NAMES = {
   serial: ["With a KV cache", "Remembers what it has already read"],
   static: ["Fixed batches", "Many people, but they all start together"],
   continuous: ["tinyserve", "Many people, joining and leaving at any step"],
-  vllm: ["vLLM", "The engine most companies use, for comparison"],
+  vllm: ["vLLM", "A widely used open-source engine, for comparison"],
 };
 
 export default function Benchmarks() {
   const levels = summary ? [...new Set(summary.rows.map((r) => r.users))].sort((a, b) => a - b) : [];
-  const [users, setUsers] = useState(levels.at(-1));
+  // Start where the most servers were tested, so the comparison is complete.
+  const tested = (n) => summary.rows.filter((r) => r.users === n).length;
+  const [users, setUsers] = useState(levels.findLast((n) => levels.every((m) => tested(n) >= tested(m))));
   if (!summary) return null;
 
   const rows = summary.rows.filter((r) => r.users === users && r.tokens_per_second);
@@ -23,7 +25,7 @@ export default function Benchmarks() {
     <section className="bench">
       <h2>What each idea is worth</h2>
       <p className="intro">
-        The same questions, sent to five servers on one {summary.gpu.split(",")[0]} running {summary.model}. Longer bars
+        The same questions, sent to each server on one {summary.gpu.split(",")[0]} running {summary.model}. Longer bars
         are faster.
       </p>
       <div className="modes" role="group" aria-label="People asking at once">

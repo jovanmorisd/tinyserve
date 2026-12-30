@@ -123,6 +123,7 @@ i.key.s2 { background: var(--s2); }
   .bench thead { display: none; }
   .bench tr { border-top: 1px solid var(--line); padding: 16px 0; }
   .bench tbody th, .bench tbody td { border: 0; padding: 3px 0; }
+  .bench tbody td:nth-child(2)::after { content: " tokens per second"; font-weight: 400; font-size: 16px; color: var(--soft); }
   .bench td[data-label]::before { content: attr(data-label) ": "; color: var(--soft); font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
