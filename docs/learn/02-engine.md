@@ -54,6 +54,7 @@ static and continuous batching in a few lines.
   the prompt budget was closing each batch early. Nobody is running while a static batch forms, so
   the budget has no purpose there. The baseline looked worse than it was, which made our own idea
   look better. We fixed it, added a test and ran the benchmark again.
+  Static went from 70 to 435 tokens a second with 64 people.
 - **What happens if a step crashes?** Every running client gets an error, the rows are freed and the
   loop goes on with the next requests.
 - **What would you improve?** Fixed-size cache pages, as in vLLM. A short request now reserves a full
