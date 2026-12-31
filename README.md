@@ -4,9 +4,9 @@ A small LLM serving engine: it runs one language model for many users at once on
 model code, KV cache, scheduler and continuous batching are written from scratch in PyTorch.
 [vLLM](https://github.com/vllm-project/vllm) appears only as the benchmark opponent.
 
-[![Waiting questions jump onto the board and are all answered at once](docs/launch.gif)](docs/launch.mp4)
+[![Waiting questions jump onto the board and are all answered at once](docs/launch.gif)](https://cdn.jsdelivr.net/gh/jovanmorisd/tinyserve@main/docs/launch.mp4)
 
-*Each row is one person's answer and each tile is one token. [Watch the 24-second video, with sound](docs/launch.mp4).*
+*Each row is one person's answer and each tile is one token. [Watch the 24-second video, with sound](https://cdn.jsdelivr.net/gh/jovanmorisd/tinyserve@main/docs/launch.mp4).*
 
 It serves [MiniCPM5-2B](https://huggingface.co/openbmb/MiniCPM5-2B) (Apache 2.0) and should load
 other models with the plain `llama` architecture, untied embeddings and no rope scaling.
