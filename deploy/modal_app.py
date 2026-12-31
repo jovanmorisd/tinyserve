@@ -45,7 +45,7 @@ image = (
     max_containers=1,
 )
 @modal.concurrent(max_inputs=100, target_inputs=MAX_BATCH)
-@modal.asgi_app()
+@modal.asgi_app(label="tinyserve")  # the name in the link
 def web():
     from tinyserve.__main__ import build
 
