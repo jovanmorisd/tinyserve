@@ -52,7 +52,6 @@
     <h3>Put it live</h3>
     <pre>uvx modal deploy deploy/modal_app.py</pre>
     <p>The first time takes a while, because Modal downloads the 5 GB model. At the end it prints your link, which ends in <code>.modal.run</code>.</p>
-    <p>You can also tell Claude: "the budget is set, deploy to Modal".</p>
   </li>
   <li>
     <h3>Test it</h3>
@@ -80,7 +79,7 @@
   <tr><td>Card declined</td><td>Ask the bank whether it blocks foreign sites that save a card for later payments. If so, stay with the laptop demo.</td></tr>
   <tr><td>"Token missing" or not signed in</td><td>Run step 3 again.</td></tr>
   <tr><td><code>dashboard/dist</code> not found</td><td>Run step 4 again, in the project folder.</td></tr>
-  <tr><td>The page never loads</td><td>Run <code>uvx modal app logs tinyserve</code> and give Claude the last lines.</td></tr>
+  <tr><td>The page never loads</td><td>Run <code>uvx modal app logs tinyserve</code> and look for the error in the last lines.</td></tr>
   <tr><td>"Too many requests"</td><td>The demo allows 30 requests a minute. Wait a minute.</td></tr>
 </table>
 
