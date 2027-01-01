@@ -23,6 +23,18 @@ A cloud GPU stops only when nobody sends requests, and every poll is a request. 
 could keep a paid GPU running all day. So polling pauses when the tab is hidden, or after five
 minutes without the mouse, keyboard or scrolling.
 
+## Two addresses
+
+The public page is on GitHub Pages and the model is on Modal. A page on the GPU server itself could not
+open until the GPU was awake, so visitors would stare at a blank tab for a minute.
+
+- `api.js` holds the model's address. It is set when the page is built, in `pages.yml`. When it is empty,
+  the page calls the server it came from.
+- There the page waits for the first movement or tap before it calls the model, so a link preview or a
+  search engine does not wake a paid GPU.
+- Browsers block calls to another address by default. The server allows this one page with CORS, through
+  the `website` option of `create_app`.
+
 ## Try it
 
 Start the server, open the page and run the load test. Then stop the server and watch

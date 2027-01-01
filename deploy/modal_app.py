@@ -15,6 +15,7 @@ import modal
 
 MODEL = "openbmb/MiniCPM5-2B"
 MAX_BATCH = 32
+WEBSITE = "https://jovanmorisd.github.io"  # the page that opens while this wakes up
 
 
 def download():
@@ -49,4 +50,5 @@ image = (
 def web():
     from tinyserve.__main__ import build
 
-    return build(MODEL, max_batch=MAX_BATCH, max_len=2048, max_queue=64, rate_limit=30)
+    limits = {"max_batch": MAX_BATCH, "max_len": 2048, "max_queue": 64, "rate_limit": 30}
+    return build(MODEL, website=WEBSITE, **limits)

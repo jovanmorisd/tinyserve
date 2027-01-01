@@ -9,6 +9,7 @@
 
 ## How it works
 
+- **`WEBSITE`** is the only other address whose page may call this server.
 - **`image`** describes the machine: Python packages, our code, the dashboard and the model weights.
   The weights are stored in the image, so a new machine does not download 5 GB each time.
 - **`web`** calls the same `build` function that your laptop uses.

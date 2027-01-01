@@ -4,8 +4,8 @@ A small LLM serving engine: it runs one language model for many users at once on
 model code, KV cache, scheduler and continuous batching are written from scratch in PyTorch.
 [vLLM](https://github.com/vllm-project/vllm) appears only as the benchmark opponent.
 
-**[Try the live demo](https://jovanmorisd--tinyserve.modal.run)**. It sleeps when nobody is using it, so the
-first visit can take about a minute to load.
+**[Try the live demo](https://jovanmorisd.github.io/tinyserve/)**. The page opens at once. The model sleeps when
+nobody is using it, so the chat can take about a minute to wake up.
 
 [![Waiting questions jump onto the board and are all answered at once](docs/launch.gif)](https://cdn.jsdelivr.net/gh/jovanmorisd/tinyserve@main/docs/launch.mp4)
 
@@ -98,8 +98,9 @@ To rerun on a free Kaggle T4, see the top of [benchmarks/kaggle_run.py](benchmar
 
 ## Live demo
 
-The demo at **https://jovanmorisd--tinyserve.modal.run** runs MiniCPM5-2B on one T4. It has a small monthly
-budget, so it goes offline if that runs out.
+**https://jovanmorisd.github.io/tinyserve/** is the website on GitHub Pages. It calls MiniCPM5-2B on one T4 at
+`https://jovanmorisd--tinyserve.modal.run`, and shows a simulation while that wakes up. The model has a
+small monthly budget, so the chat goes offline if that runs out.
 
 [deploy/modal_app.py](deploy/modal_app.py) puts it on Modal, scaling to zero when idle. Set a
 workspace budget before deploying. To measure the cold start, leave it idle for five minutes, then:

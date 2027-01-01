@@ -17,12 +17,20 @@ DASHBOARD = Path(__file__).parent.parent / "dashboard" / "dist"
 
 
 def build(
-    model: str, *, device=None, dtype="float16", int8=False, rate_limit=None, **engine_options
+    model: str,
+    *,
+    device=None,
+    dtype="float16",
+    int8=False,
+    rate_limit=None,
+    website=None,
+    **engine_options,
 ):
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     path = model if Path(model).is_dir() else snapshot_download(model)
     engine = Engine(load_model(path, device, getattr(torch, dtype), int8), **engine_options)
-    return create_app(engine, AutoTokenizer.from_pretrained(path), model, rate_limit, DASHBOARD)
+    tokenizer = AutoTokenizer.from_pretrained(path)
+    return create_app(engine, tokenizer, model, rate_limit, DASHBOARD, website)
 
 
 def main():

@@ -11,6 +11,7 @@ from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -72,6 +73,7 @@ def create_app(
     model_name: str,
     rate_limit: int | None = None,
     dashboard: Path | None = None,
+    website: str | None = None,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_):
@@ -81,6 +83,8 @@ def create_app(
 
     app = FastAPI(title="tinyserve", lifespan=lifespan)
     limiter = RateLimit(rate_limit) if rate_limit else None
+    if website:  # browsers block a page on another address unless the server allows it
+        app.add_middleware(CORSMiddleware, allow_origins=[website], allow_methods=["GET", "POST"])
 
     # OpenAI clients read the message from {"error": {"message": ...}}.
     @app.exception_handler(HTTPException)

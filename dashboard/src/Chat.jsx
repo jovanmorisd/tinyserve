@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { API } from "./api.js";
 
 // Without this, the model refuses many harmless questions when thinking is off.
 const SYSTEM = {
@@ -7,7 +8,7 @@ const SYSTEM = {
 };
 
 async function* streamAnswer(messages, signal) {
-  const r = await fetch("/v1/chat/completions", {
+  const r = await fetch(`${API}/v1/chat/completions`, {
     method: "POST",
     signal,
     headers: { "Content-Type": "application/json" },
@@ -42,9 +43,9 @@ async function* streamAnswer(messages, signal) {
 }
 
 const STATUS = {
-  connecting: "Looking for the model. If it is asleep, waking it can take a minute.",
+  connecting: "The real model is waking up. This can take about a minute. Try the board while you wait.",
   offline: "The model is not running at the moment. The board shows a simulation until it is back.",
-  paused: "Paused to save GPU time. Move the mouse to resume.",
+  paused: "The real model is asleep to save money. Move or tap anywhere to wake it.",
 };
 
 const EXAMPLES = ["Why is the sky blue?", "What is a GPU?", "Name three uses of Python."];
@@ -129,7 +130,7 @@ export default function Chat({ status, online, onSend }) {
           </button>
         )}
       </form>
-      {status === "paused" && <p className="asleep">{STATUS.paused}</p>}
+      {status !== "live" && <p className="asleep">{STATUS[status]}</p>}
     </div>
   );
 }

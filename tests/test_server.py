@@ -41,6 +41,23 @@ def ask(client, **body):
     return client.post("/v1/chat/completions", json=defaults | body)
 
 
+def test_only_our_website_may_call_from_another_address(model, tokenizer):
+    ours, other = "https://ours.example", "https://other.example"
+    app = create_app(Engine(model, max_batch=1, max_len=64), tokenizer, "tiny", website=ours)
+    with TestClient(app) as c:
+        # What a browser sends first, to ask whether it may post JSON.
+        ask_first = {
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        }
+        url = "/v1/chat/completions"
+        assert c.options(url, headers={"Origin": ours} | ask_first).status_code == 200
+        assert c.options(url, headers={"Origin": other} | ask_first).status_code == 400
+        for origin, allowed in ((ours, ours), (other, None)):
+            got = c.get("/metrics", headers={"Origin": origin}).headers
+            assert got.get("access-control-allow-origin") == allowed
+
+
 def test_stream_and_plain_answers_agree(client):
     plain = ask(client).json()
     assert plain["choices"][0]["finish_reason"] == "length"

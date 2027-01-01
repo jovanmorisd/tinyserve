@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { API } from "./api.js";
 import Benchmarks from "./Benchmarks.jsx";
 import Board from "./Board.jsx";
 import Chat from "./Chat.jsx";
@@ -32,7 +33,8 @@ function useMetrics() {
   const [samples, setSamples] = useState([]);
   const [status, setStatus] = useState("connecting");
   useEffect(() => {
-    let lastActive = Date.now();
+    // On its own address the page is always open, so only a real visitor should wake the GPU.
+    let lastActive = API ? -Infinity : Date.now();
     let waiting = false;
     let skip = 0;
     const active = () => (lastActive = Date.now());
@@ -41,8 +43,9 @@ function useMetrics() {
       // Every poll counts as traffic, so a forgotten tab would keep a paid GPU running all day.
       if (document.hidden || Date.now() - lastActive > IDLE_LIMIT) return setStatus("paused");
       waiting = true;
+      setStatus((s) => (s === "paused" ? "connecting" : s));
       try {
-        const r = await fetch("/metrics");
+        const r = await fetch(`${API}/metrics`);
         if (!r.ok) throw new Error(r.status);
         const sample = { ...(await r.json()), time: Date.now() };
         setSamples((old) => [...old.slice(1 - HISTORY), sample]);
